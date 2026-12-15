@@ -47,6 +47,15 @@ ExternalProject_Add(archive_build
 
 ExternalProject_Add_StepDependencies(archive_build configure "${override_file}")
 
+if(PORT_MACOS_CODE_SIGN_IDENTITY)
+    ExternalProject_Add_Step(archive_build codesign
+        COMMAND /usr/bin/codesign --force --sign "${PORT_MACOS_CODE_SIGN_IDENTITY}" "${dylib}"
+        DEPENDEES build
+        DEPENDERS install
+        ALWAYS TRUE
+        COMMENT "Code signing ${dylib}")
+endif()
+
 foreach(directory IN ITEMS binary library)
     install(FILES "${dylib}" DESTINATION "${directory}")
 endforeach()
